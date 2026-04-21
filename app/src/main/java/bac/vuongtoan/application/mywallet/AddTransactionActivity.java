@@ -46,7 +46,7 @@ public class AddTransactionActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_add_transaction);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.toolbarAddTransaction), (v, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.appBarAddTransaction), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(0, systemBars.top, 0, 0);
             return insets;
@@ -94,7 +94,7 @@ public class AddTransactionActivity extends AppCompatActivity {
             public void onTabReselected(TabLayout.Tab tab) {}
         });
 
-        tvTransactionDate.setOnClickListener(v -> showDatePicker());
+        findViewById(R.id.layoutDate).setOnClickListener(v -> showDatePicker());
 
         btnSave.setOnClickListener(v -> saveTransaction());
         
@@ -119,6 +119,7 @@ public class AddTransactionActivity extends AppCompatActivity {
         btnDelete.setVisibility(android.view.View.VISIBLE);
 
         etAmount.setText(String.valueOf(tx.getAmountValue()));
+        etNote.setText(tx.getNote());
         tvTransactionDate.setText(tx.getTime());
         // SimpleDate parsing for calendar
         try {
@@ -187,12 +188,13 @@ public class AddTransactionActivity extends AppCompatActivity {
                 tx.setTitle(category);
                 tx.setTime(date);
                 tx.setIncome(isIncome);
+                tx.setNote(note);
                 bac.vuongtoan.application.mywallet.utils.TransactionManager.getInstance().updateTransaction(tx);
                 Toast.makeText(this, "Đã cập nhật giao dịch", Toast.LENGTH_SHORT).show();
             }
         } else {
             bac.vuongtoan.application.mywallet.models.Transaction newTx = 
-                new bac.vuongtoan.application.mywallet.models.Transaction(category, date, amountVal, isIncome);
+                new bac.vuongtoan.application.mywallet.models.Transaction(category, date, amountVal, isIncome, note);
             bac.vuongtoan.application.mywallet.utils.TransactionManager.getInstance().addTransaction(newTx);
             Toast.makeText(this, "Đã thêm giao dịch", Toast.LENGTH_SHORT).show();
         }

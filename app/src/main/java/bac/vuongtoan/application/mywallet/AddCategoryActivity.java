@@ -45,6 +45,7 @@ public class AddCategoryActivity extends AppCompatActivity {
             R.drawable.ic_learning,
             R.drawable.ic_meal,
             R.drawable.ic_other,
+            R.drawable.ic_outgoing,
             R.drawable.ic_savings,
             R.drawable.ic_shopping,
             R.drawable.ic_transport
@@ -56,7 +57,7 @@ public class AddCategoryActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_add_category);
         
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.toolbarAddCategory), (v, insets) -> {
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.appBarAddCategory), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             v.setPadding(0, systemBars.top, 0, 0);
             return insets;

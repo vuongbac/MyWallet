@@ -76,27 +76,6 @@
             </LinearLayout>
         </androidx.cardview.widget.CardView>
 
-    <!-- View 2: Tabs Khoản thu / Khoản chi -->
-        <com.google.android.material.tabs.TabLayout
-            android:id="@+id/tabLayout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:tabIndicatorColor="#007AFF"
-            app:tabSelectedTextColor="#007AFF"
-            app:tabTextColor="#666666"
-            android:background="@android:color/transparent">
-
-            <com.google.android.material.tabs.TabItem
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Khoản thu" />
-
-            <com.google.android.material.tabs.TabItem
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Khoản chi" />
-        </com.google.android.material.tabs.TabLayout>
 
         <!-- Lọc sắp xếp -->
         <LinearLayout
@@ -129,10 +108,10 @@
                 android:layout_marginEnd="8dp"/>
 
             <TextView
-                android:id="@+id/tvSortDate"
+                android:id="@+id/tvFilterType"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Ngày ↕"
+                android:text="Lọc: Tất cả"
                 android:paddingHorizontal="12dp"
                 android:paddingVertical="6dp"
                 android:background="@drawable/bg_sort_button"

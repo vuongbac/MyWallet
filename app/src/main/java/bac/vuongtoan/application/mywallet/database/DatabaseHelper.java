@@ -15,7 +15,7 @@ import bac.vuongtoan.application.mywallet.models.Transaction;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String DATABASE_NAME = "MyWallet.db";
-    private static final int DATABASE_VERSION = 1;
+    private static final int DATABASE_VERSION = 3;
 
     // Bảng Categories
     private static final String TABLE_CATEGORIES = "categories";
@@ -31,6 +31,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String COL_TX_TIME = "time";
     private static final String COL_TX_AMOUNT = "amountValue";
     private static final String COL_TX_INCOME = "isIncome";
+    private static final String COL_TX_NOTE = "note";
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -52,7 +53,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 COL_TX_TITLE + " TEXT, " +
                 COL_TX_TIME + " TEXT, " +
                 COL_TX_AMOUNT + " REAL, " +
-                COL_TX_INCOME + " INTEGER)";
+                COL_TX_INCOME + " INTEGER, " +
+                COL_TX_NOTE + " TEXT)";
         db.execSQL(createTransactionsTable);
     }
 
@@ -120,6 +122,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COL_TX_TIME, tx.getTime());
         values.put(COL_TX_AMOUNT, tx.getAmountValue());
         values.put(COL_TX_INCOME, tx.isIncome() ? 1 : 0);
+        values.put(COL_TX_NOTE, tx.getNote());
         long result = db.insert(TABLE_TRANSACTIONS, null, values);
         db.close();
         return result;
@@ -137,7 +140,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 String time = cursor.getString(2);
                 long amount = cursor.getLong(3);
                 boolean isIncome = cursor.getInt(4) == 1;
-                list.add(new Transaction(id, title, time, amount, isIncome));
+                String note = cursor.getString(5);
+                list.add(new Transaction(id, title, time, amount, isIncome, note));
             } while (cursor.moveToNext());
         }
         cursor.close();
@@ -152,6 +156,7 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         values.put(COL_TX_TIME, tx.getTime());
         values.put(COL_TX_AMOUNT, tx.getAmountValue());
         values.put(COL_TX_INCOME, tx.isIncome() ? 1 : 0);
+        values.put(COL_TX_NOTE, tx.getNote());
         db.update(TABLE_TRANSACTIONS, values, COL_TX_ID + "=?", new String[]{tx.getId()});
         db.close();
     }

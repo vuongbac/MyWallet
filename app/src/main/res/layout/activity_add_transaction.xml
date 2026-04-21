@@ -8,14 +8,22 @@
     android:background="#F5F6F8"
     tools:context=".AddTransactionActivity">
 
-    <!-- Toolbar -->
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbarAddTransaction"
+    <!-- AppBar -->
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBarAddTransaction"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@android:color/white"
-        app:title="Thêm giao dịch mới"
-        app:navigationIcon="@android:drawable/ic_menu_revert" />
+        android:layout_height="wrap_content"
+        android:background="@android:color/white">
+        
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbarAddTransaction"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:title="Thêm giao dịch mới"
+            app:navigationIcon="?attr/homeAsUpIndicator"
+            app:navigationIconTint="#000000" />
+            
+    </com.google.android.material.appbar.AppBarLayout>
 
     <ScrollView
         android:layout_width="match_parent"
@@ -101,17 +109,36 @@
                 android:textStyle="bold"
                 android:layout_marginBottom="8dp" />
 
-            <TextView
-                android:id="@+id/tvTransactionDate"
+            <androidx.constraintlayout.widget.ConstraintLayout
+                android:id="@+id/layoutDate"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Hôm nay"
-                android:textSize="16sp"
-                android:textColor="#000000"
-                android:padding="16dp"
                 android:background="@android:color/white"
-                android:drawableEnd="@android:drawable/ic_menu_today"
-                android:layout_marginBottom="24dp" />
+                android:layout_marginBottom="24dp"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/tvTransactionDate"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="Hôm nay"
+                    android:textSize="16sp"
+                    android:textColor="#000000"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/ivCalendarIcon" />
+
+                <ImageView
+                    android:id="@+id/ivCalendarIcon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_calendar"
+                    app:layout_constraintTop_toTopOf="parent"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent" />
+
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <!-- Ghi chú -->
             <TextView

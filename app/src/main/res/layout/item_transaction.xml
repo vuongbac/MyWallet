@@ -30,8 +30,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:layout_gravity="center"
-                android:src="@android:drawable/ic_menu_today"
-                app:tint="#007AFF" />
+                android:src="@drawable/ic_calendar" />
         </FrameLayout>
 
         <!-- Loại: Khoản thu or Khoản chi (Title) -->

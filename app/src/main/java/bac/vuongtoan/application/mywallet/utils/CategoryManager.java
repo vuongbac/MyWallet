@@ -15,13 +15,9 @@ public class CategoryManager {
     private CategoryManager(Context context) {
         dbHelper = new DatabaseHelper(context.getApplicationContext());
         
-        // Populate default if empty
         if (dbHelper.getAllCategories().isEmpty()) {
-            dbHelper.insertCategory(new Category("Ăn uống", R.drawable.ic_meal, false));
-            dbHelper.insertCategory(new Category("Đi lại", R.drawable.ic_transport, false));
-            dbHelper.insertCategory(new Category("Gia đình", R.drawable.ic_family, false));
-            dbHelper.insertCategory(new Category("Lương", R.drawable.ic_income, true));
-            dbHelper.insertCategory(new Category("Đầu tư", R.drawable.ic_investment, true));
+            dbHelper.insertCategory(new Category("Khoản thu", R.drawable.ic_income, true));
+            dbHelper.insertCategory(new Category("Khoản chi", R.drawable.ic_outgoing, false));
         }
     }
 
@@ -57,6 +53,13 @@ public class CategoryManager {
     public Category getCategoryById(String id) {
         for (Category c : getAllCategories()) {
             if (c.getId().equals(id)) return c;
+        }
+        return null;
+    }
+
+    public Category getCategoryByName(String name) {
+        for (Category c : getAllCategories()) {
+            if (c.getName().equals(name)) return c;
         }
         return null;
     }

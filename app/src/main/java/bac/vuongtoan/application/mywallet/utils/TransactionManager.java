@@ -13,19 +13,6 @@ public class TransactionManager {
 
     private TransactionManager(Context context) {
         dbHelper = new DatabaseHelper(context.getApplicationContext());
-        
-        if (dbHelper.getAllTransactions().isEmpty()) {
-            dbHelper.insertTransaction(new Transaction("Lương tháng", "25/03/2026", 15000000, true));
-            dbHelper.insertTransaction(new Transaction("Thưởng dự án", "20/03/2026", 3000000, true));
-            dbHelper.insertTransaction(new Transaction("Lì xì đỏ", "10/03/2026", 500000, true));
-            dbHelper.insertTransaction(new Transaction("Thu nhập khác", "05/03/2026", 1200000, true));
-
-            dbHelper.insertTransaction(new Transaction("Tiền nhà", "05/03/2026", 3500000, false));
-            dbHelper.insertTransaction(new Transaction("Ăn uống", "26/03/2026", 400000, false));
-            dbHelper.insertTransaction(new Transaction("Mua sắm", "15/03/2026", 1200000, false));
-            dbHelper.insertTransaction(new Transaction("Hóa đơn điện nước", "22/03/2026", 800000, false));
-            dbHelper.insertTransaction(new Transaction("Xem phim", "18/03/2026", 150000, false));
-        }
     }
 
     public static void init(Context context) {

@@ -8,13 +8,21 @@
     android:background="#F5F6F8"
     tools:context=".AddCategoryActivity">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbarAddCategory"
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBarAddCategory"
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@android:color/white"
-        app:title="Thêm danh mục mới"
-        app:navigationIcon="@android:drawable/ic_menu_revert" />
+        android:layout_height="wrap_content"
+        android:background="@android:color/white">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbarAddCategory"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:title="Thêm danh mục mới"
+            app:navigationIcon="?attr/homeAsUpIndicator"
+            app:navigationIconTint="#000000" />
+            
+    </com.google.android.material.appbar.AppBarLayout>
 
     <ScrollView
         android:layout_width="match_parent"

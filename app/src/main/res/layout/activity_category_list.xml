@@ -16,7 +16,8 @@
             android:layout_height="?attr/actionBarSize"
             android:background="@color/white"
             app:title="Quản lý danh mục"
-            app:navigationIcon="?attr/homeAsUpIndicator" />
+            app:navigationIcon="?attr/homeAsUpIndicator"
+            app:navigationIconTint="#000000" />
 
         <com.google.android.material.tabs.TabLayout
             android:id="@+id/tabLayoutCategoryList"

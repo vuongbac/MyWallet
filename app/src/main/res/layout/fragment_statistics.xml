@@ -62,7 +62,7 @@
                     android:layout_height="40dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:padding="8dp"
-                    android:src="@android:drawable/ic_media_previous"
+                    android:src="@drawable/ic_arrow_left"
                     app:tint="#666666" />
 
                 <TextView
@@ -82,7 +82,7 @@
                     android:layout_height="40dp"
                     android:background="?attr/selectableItemBackgroundBorderless"
                     android:padding="8dp"
-                    android:src="@android:drawable/ic_media_next"
+                    android:src="@drawable/ic_arrow_right"
                     app:tint="#666666" />
 
             </LinearLayout>

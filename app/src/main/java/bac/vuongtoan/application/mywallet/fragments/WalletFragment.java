@@ -13,10 +13,10 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import com.google.android.material.tabs.TabLayout;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
@@ -30,17 +30,22 @@ import bac.vuongtoan.application.mywallet.utils.TransactionManager;
 public class WalletFragment extends Fragment {
 
     private enum SortMode {
-        NONE, AMOUNT_ASC, AMOUNT_DESC, DATE_ASC, DATE_DESC
+        NONE, AMOUNT_ASC, AMOUNT_DESC
+    }
+
+    private enum FilterMode {
+        ALL, INCOME, EXPENSE
     }
 
     private TransactionAdapter adapter;
     private List<Transaction> allTransactions = new ArrayList<>();
     private SortMode currentSortMode = SortMode.NONE;
+    private FilterMode currentFilterMode = FilterMode.ALL;
     
     // UI elements for sorting
-    private TabLayout tabLayout;
     private TextView tvSortAmount;
-    private TextView tvSortDate;
+    private TextView tvFilterType;
+    private TextView tvTotalBalance;
 
     @Nullable
     @Override
@@ -62,29 +67,14 @@ public class WalletFragment extends Fragment {
     private void loadTransactions() {
         allTransactions.clear();
         allTransactions.addAll(TransactionManager.getInstance().getTransactions());
-        if (tabLayout != null) {
-            filterDataForTab(tabLayout.getSelectedTabPosition());
-        }
+        applySorting();
+        updateCurrentMonthBalance();
     }
 
     private void setupViews(View view) {
         RecyclerView recyclerView = view.findViewById(R.id.recyclerViewTransactions);
         adapter = new TransactionAdapter();
         recyclerView.setAdapter(adapter);
-
-        tabLayout = view.findViewById(R.id.tabLayout);
-        tabLayout.addOnTabSelectedListener(new TabLayout.OnTabSelectedListener() {
-            @Override
-            public void onTabSelected(TabLayout.Tab tab) {
-                filterDataForTab(tab.getPosition());
-            }
-
-            @Override
-            public void onTabUnselected(TabLayout.Tab tab) {}
-
-            @Override
-            public void onTabReselected(TabLayout.Tab tab) {}
-        });
 
         FloatingActionButton fabAdd = view.findViewById(R.id.fabAdd);
         fabAdd.setOnClickListener(v -> {
@@ -101,7 +91,8 @@ public class WalletFragment extends Fragment {
 
         // Sorting Actions
         tvSortAmount = view.findViewById(R.id.tvSortAmount);
-        tvSortDate = view.findViewById(R.id.tvSortDate);
+        tvFilterType = view.findViewById(R.id.tvFilterType);
+        tvTotalBalance = view.findViewById(R.id.tvTotalBalance);
 
         tvSortAmount.setOnClickListener(v -> {
             if (currentSortMode == SortMode.AMOUNT_DESC) {
@@ -111,53 +102,98 @@ public class WalletFragment extends Fragment {
                 currentSortMode = SortMode.AMOUNT_DESC;
                 tvSortAmount.setText("Giá ↓");
             }
-            tvSortDate.setText("Ngày ↕"); // Reset nút ngày
-            filterDataForTab(tabLayout.getSelectedTabPosition());
+            applySorting();
         });
 
-        tvSortDate.setOnClickListener(v -> {
-            if (currentSortMode == SortMode.DATE_DESC) {
-                currentSortMode = SortMode.DATE_ASC;
-                tvSortDate.setText("Ngày ↑"); 
+        tvFilterType.setOnClickListener(v -> {
+            if (currentFilterMode == FilterMode.ALL) {
+                currentFilterMode = FilterMode.INCOME;
+                tvFilterType.setText("Lọc: Khoản thu");
+            } else if (currentFilterMode == FilterMode.INCOME) {
+                currentFilterMode = FilterMode.EXPENSE;
+                tvFilterType.setText("Lọc: Khoản chi");
             } else {
-                currentSortMode = SortMode.DATE_DESC;
-                tvSortDate.setText("Ngày ↓"); 
+                currentFilterMode = FilterMode.ALL;
+                tvFilterType.setText("Lọc: Tất cả");
             }
-            tvSortAmount.setText("Giá ↕"); // Reset nút giá
-            filterDataForTab(tabLayout.getSelectedTabPosition());
+            applySorting();
         });
     }
 
     // Đã chuyển generateDemoData() vào TransactionManager
 
-    private void filterDataForTab(int tabPosition) {
-        if (tabLayout == null) return;
-        
-        boolean showIncome = (tabPosition == 0); // 0: Thu, 1: Chi
+    private void updateCurrentMonthBalance() {
+        if (tvTotalBalance == null) return;
+
+        Calendar calendar = Calendar.getInstance();
+        int currentMonth = calendar.get(Calendar.MONTH);
+        int currentYear = calendar.get(Calendar.YEAR);
+
+        long totalIncome = 0;
+        long totalExpense = 0;
+
+        for (Transaction tx : allTransactions) {
+            Calendar txCalendar = Calendar.getInstance();
+            txCalendar.setTime(tx.getDate());
+            
+            if (txCalendar.get(Calendar.MONTH) == currentMonth && txCalendar.get(Calendar.YEAR) == currentYear) {
+                if (tx.isIncome()) {
+                    totalIncome += tx.getAmountValue();
+                } else {
+                    totalExpense += tx.getAmountValue();
+                }
+            }
+        }
+
+        long balance = totalIncome - totalExpense;
+        String formattedBalance = String.format(Locale.getDefault(), "%,d", balance).replace(',', '.') + " VND";
+        tvTotalBalance.setText(formattedBalance);
+    }
+
+    private void applySorting() {
         List<Transaction> filteredList = new ArrayList<>();
         
         for (Transaction tx : allTransactions) {
-            if (tx.isIncome() == showIncome) {
+            if (currentFilterMode == FilterMode.ALL) {
+                filteredList.add(tx);
+            } else if (currentFilterMode == FilterMode.INCOME && tx.isIncome()) {
+                filteredList.add(tx);
+            } else if (currentFilterMode == FilterMode.EXPENSE && !tx.isIncome()) {
                 filteredList.add(tx);
             }
         }
 
-        // Apply logic sort
+        // Group by Date: Primary sort by Date, Secondary sort by Amount
         Collections.sort(filteredList, (t1, t2) -> {
-            switch (currentSortMode) {
-                case AMOUNT_ASC:
-                    return Long.compare(t1.getAmountValue(), t2.getAmountValue());
-                case AMOUNT_DESC:
-                    return Long.compare(t2.getAmountValue(), t1.getAmountValue());
-                case DATE_ASC:
-                    return t1.getDate().compareTo(t2.getDate());
-                case DATE_DESC:
-                    return t2.getDate().compareTo(t1.getDate());
-                default:
-                    return 0; // NONE
+            // Default Date Sort: Newest first (DESC)
+            int dateCompare = t2.getDate().compareTo(t1.getDate());
+
+            if (dateCompare != 0) {
+                return dateCompare;
             }
+
+            // Within the same date, sort by amount if chosen
+            if (currentSortMode == SortMode.AMOUNT_ASC) {
+                return Long.compare(t1.getAmountValue(), t2.getAmountValue());
+            } else if (currentSortMode == SortMode.AMOUNT_DESC) {
+                return Long.compare(t2.getAmountValue(), t1.getAmountValue());
+            }
+
+            return 0; // Default same-day ordering
         });
-        
-        adapter.submitList(filteredList);
+
+        List<Object> finalItems = new ArrayList<>();
+        String currentDateStr = null;
+
+        for (Transaction tx : filteredList) {
+            String txDate = tx.getTime(); // 'dd/MM/yyyy'
+            if (currentDateStr == null || !currentDateStr.equals(txDate)) {
+                currentDateStr = txDate;
+                finalItems.add(currentDateStr);
+            }
+            finalItems.add(tx);
+        }
+
+        adapter.submitList(finalItems);
     }
 }

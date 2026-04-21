@@ -161,47 +161,56 @@ public class StatisticsFragment extends Fragment {
         List<DonutChartView.PieSlice> incomeSlices = new ArrayList<>();
         List<DonutChartView.PieSlice> expenseSlices = new ArrayList<>();
         
-        // Sinh dữ liệu ảo động lấy từ Hash thời gian
-        int seed = currentCalendar.get(Calendar.YEAR) * 12 + currentCalendar.get(Calendar.MONTH);
-        int factor = Math.abs(seed % 5) + 1;
-        
         long totalIncome = 0;
         long totalExpense = 0;
 
-        if (isMonthMode) { 
-            long luong = 15000000L + (factor * 500000L);
-            long thuong = 3000000L + (factor * 100000L);
-            long khac = 1500000L + (factor * 50000L);
-            
-            incomeSlices.add(new DonutChartView.PieSlice("Lương", luong, Color.parseColor("#4CAF50")));
-            incomeSlices.add(new DonutChartView.PieSlice("Thưởng", thuong, Color.parseColor("#8BC34A")));
-            if (factor % 2 == 0) incomeSlices.add(new DonutChartView.PieSlice("Khác", khac, Color.parseColor("#CDDC39")));
+        int targetYear = currentCalendar.get(Calendar.YEAR);
+        int targetMonth = currentCalendar.get(Calendar.MONTH);
 
-            long nha = 3500000L;
-            long anUong = 4500000L + (factor * 200000L);
-            long muaSam = 2000000L + (factor * 300000L);
-            long hocTap = 1000000L + (factor * 100000L);
+        List<bac.vuongtoan.application.mywallet.models.Transaction> transactions = bac.vuongtoan.application.mywallet.utils.TransactionManager.getInstance().getTransactions();
 
-            expenseSlices.add(new DonutChartView.PieSlice("Tiền nhà", nha, Color.parseColor("#F44336")));
-            expenseSlices.add(new DonutChartView.PieSlice("Ăn uống", anUong, Color.parseColor("#FF9800")));
-            expenseSlices.add(new DonutChartView.PieSlice("Mua sắm", muaSam, Color.parseColor("#FFC107")));
-            if (factor % 3 != 0) expenseSlices.add(new DonutChartView.PieSlice("Học tập", hocTap, Color.parseColor("#E91E63")));
-        } else { 
-            long luong = 180000000L + (factor * 10000000L);
-            long thuong = 60000000L + (factor * 5000000L);
-            
-            incomeSlices.add(new DonutChartView.PieSlice("Lương", luong, Color.parseColor("#4CAF50")));
-            incomeSlices.add(new DonutChartView.PieSlice("Thưởng / Dự án", thuong, Color.parseColor("#8BC34A")));
-            incomeSlices.add(new DonutChartView.PieSlice("Thu nhập khác", 15000000L, Color.parseColor("#CDDC39")));
+        java.util.Map<String, Long> incomeMap = new java.util.HashMap<>();
+        java.util.Map<String, Long> expenseMap = new java.util.HashMap<>();
 
-            expenseSlices.add(new DonutChartView.PieSlice("Tiền nhà", 42000000, Color.parseColor("#F44336")));
-            expenseSlices.add(new DonutChartView.PieSlice("Ăn uống", 65000000L + (factor*2000000L), Color.parseColor("#FF9800")));
-            expenseSlices.add(new DonutChartView.PieSlice("Mua sắm lớn", 55000000L + (factor*5000000L), Color.parseColor("#FFC107")));
-            expenseSlices.add(new DonutChartView.PieSlice("Du lịch", 15000000L + (factor*1000000L), Color.parseColor("#E91E63")));
+        for (bac.vuongtoan.application.mywallet.models.Transaction tx : transactions) {
+            java.util.Date date = tx.getDate();
+            Calendar txCal = Calendar.getInstance();
+            txCal.setTime(date);
+
+            int txYear = txCal.get(Calendar.YEAR);
+            int txMonth = txCal.get(Calendar.MONTH);
+
+            boolean match = false;
+            if (isMonthMode) {
+                match = (txYear == targetYear && txMonth == targetMonth);
+            } else {
+                match = (txYear == targetYear);
+            }
+
+            if (match) {
+                if (tx.isIncome()) {
+                    totalIncome += tx.getAmountValue();
+                    incomeMap.put(tx.getTitle(), incomeMap.getOrDefault(tx.getTitle(), 0L) + tx.getAmountValue());
+                } else {
+                    totalExpense += tx.getAmountValue();
+                    expenseMap.put(tx.getTitle(), expenseMap.getOrDefault(tx.getTitle(), 0L) + tx.getAmountValue());
+                }
+            }
         }
 
-        for (DonutChartView.PieSlice s : incomeSlices) totalIncome += s.value;
-        for (DonutChartView.PieSlice s : expenseSlices) totalExpense += s.value;
+        String[] incomeColors = {"#4CAF50", "#8BC34A", "#CDDC39", "#009688", "#03A9F4"};
+        int iColor = 0;
+        for (java.util.Map.Entry<String, Long> entry : incomeMap.entrySet()) {
+            incomeSlices.add(new DonutChartView.PieSlice(entry.getKey(), entry.getValue(), Color.parseColor(incomeColors[iColor % incomeColors.length])));
+            iColor++;
+        }
+
+        String[] expenseColors = {"#F44336", "#FF9800", "#FFC107", "#E91E63", "#9C27B0"};
+        int eColor = 0;
+        for (java.util.Map.Entry<String, Long> entry : expenseMap.entrySet()) {
+            expenseSlices.add(new DonutChartView.PieSlice(entry.getKey(), entry.getValue(), Color.parseColor(expenseColors[eColor % expenseColors.length])));
+            eColor++;
+        }
 
         // Cập nhật tổng quan Card
         long balance = totalIncome - totalExpense;
